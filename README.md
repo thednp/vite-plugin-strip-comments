@@ -15,19 +15,19 @@ A very simple Vite plugin for stripping comments in your production code. Some c
 ## Install
 
 ```bash
-pnpm install -D vite-plugin-strip-comments
-```
-
-```bash
-yarn add -D vite-plugin-strip-comments
-```
-
-```bash
 npm install -D vite-plugin-strip-comments
 ```
 
 ```bash
-deno add -D npm:vite-plugin-strip-comments@latest
+pnpm install -D vite-plugin-strip-comments
+```
+
+```bash
+bun add -D vite-plugin-strip-comments
+```
+
+```bash
+vp add -D vite-plugin-strip-comments
 ```
 
 ## Usage
@@ -38,13 +38,13 @@ deno add -D npm:vite-plugin-strip-comments@latest
 // vite.config.ts
 // tsdown.config.ts
 // rolldown.config.ts
-import { defineConfig } from "vite"; // from "vite", "tsdown", or "rolldown"
+import { defineConfig } from "vite"; // from "vite", "vite-plus", "tsdown", or "rolldown"
 import strip from "vite-plugin-strip-comments";
 
 export default defineConfig({
   plugins: [
     // ... other plugins
-    strip(),
+    strip(/* ...options */),
     // using default configuration
   ],
 });
@@ -85,8 +85,6 @@ vp test # run tests with coverage (canonical command)
 vp check src/index.ts src/index.test.ts # format/lint/type-check touched files
 vp pack # build dist/
 ```
-
-Throwaway harnesses, reproductions and scratch builds belong in the gitignored `TMP/` folder (see `TMP/e2e-harness/` for an example), never in the repo root. AI agents: see [AGENTS.md](./AGENTS.md) for repo conventions and invariants, and [llms.txt](./llms.txt) for a concise LLM-oriented summary of the API.
 
 ## Contributions
 
