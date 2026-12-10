@@ -1,14 +1,5 @@
-/*!
- * Strip comments plugin for Vite
- * @author thednp
- * @license MIT
- * @version 0.0.10
- * @see https://github.com/thednp/vite-plugin-strip-comments#readme
- */
 import { Plugin } from "vite";
-
-//#region src/index.d.ts
-type StripCommentsPlugin = Plugin<StripCommentsConfig> & {
+export type StripCommentsPlugin = Plugin<StripCommentsConfig> & {
   name: "vite-plugin-strip-comments";
   enforce: "pre" | "post" | undefined;
   apply: "build";
@@ -16,10 +7,14 @@ type StripCommentsPlugin = Plugin<StripCommentsConfig> & {
     code: string;
     map: string | null;
   };
+  renderChunk: (code: string) => {
+    code: string;
+    map: null;
+  } | null;
 };
-type StripCommentsConfig = {
-  type: "none" | "keep-legal" | "keep-jsdoc";
-  enforce: "pre" | "post" | undefined;
+export type StripCommentsConfig = {
+  type: "none" | "keep-legal" | "keep-jsdoc" | "coverage";
+  enforce?: "pre" | "post";
 };
 /**
  * Strip comments plugin for Vite gives you more control over which comments
@@ -30,7 +25,7 @@ type StripCommentsConfig = {
  * - make sure to disable other plugins or options to strip comment to prevent
  * overprocessing and long build times.
  * @param config The plugin configuration
- * @property config.type The type of strip to perform (default is "keep-legal")
+ * @property config.type The type of strip to perform: "none" removes all comments, "keep-legal" (default) keeps legal comments, "keep-jsdoc" also keeps JSDoc, "coverage" removes only coverage comments (istanbul/c8/v8/node:coverage hints and instrumentation artifacts) and keeps everything else
  * @property config.enforce The step in which the strip should happen (default is "pre")
  * @returns The vite plugin itself
  * @see https://github.com/thednp/vite-plugin-strip-comments#readme
@@ -48,13 +43,15 @@ type StripCommentsConfig = {
  */
 declare const stripComments: (config?: Partial<StripCommentsConfig>) => {
   name: "vite-plugin-strip-comments";
-  enforce: "pre" | "post" | undefined;
+  enforce: "post" | "pre" | undefined;
   apply: "build";
   transform(code: string, id?: string): {
     code: string;
     map: null;
   };
+  renderChunk(code: string): {
+    code: string;
+    map: null;
+  } | null;
 };
-//#endregion
-export { StripCommentsConfig, StripCommentsPlugin, stripComments as default };
-//# sourceMappingURL=index.d.cts.map
+export { stripComments as default };

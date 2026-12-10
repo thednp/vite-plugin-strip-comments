@@ -9,6 +9,7 @@ on:
     paths:
       - src
       - package.json
+      - vite.config.ts
       - .github/workflows/ci.yml
   pull_request:
     # [push, pull_request]
@@ -19,40 +20,32 @@ on:
     paths:
       - src
       - package.json
+      - vite.config.ts
       - .github/workflows/ci.yml
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     name: Test on Node
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: PNPM setup
-        uses: pnpm/action-setup@v3
-
-      - name: Deno Setup
-        uses: denoland/setup-deno@v2
+      # Sets up Vite+, the Node.js runtime, the package manager and the
+      # dependency cache; `vp install` runs as part of the setup.
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.21.2
         with:
-          deno-version: v2.x
+          node-version: "26"
+          cache: true
 
-      - name: Node Setup
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install Dependencies
-        run: pnpm install --no-frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint
+      - name: Check
+        run: vp check
 
       - name: Build
-        run: pnpm build
+        run: vp pack
 
-      - name: ViTest
-        run: pnpm test
+      - name: Test
+        run: vp test
 
       - name: Upload coverage report to coveralls.io...
         uses: coverallsapp/github-action@master

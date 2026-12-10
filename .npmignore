@@ -1,5 +1,6 @@
 .nyc_output
 .vscode
+.vite-hooks
 .github
 .gitignore
 node_modules
@@ -7,6 +8,10 @@ experiments
 docs
 coverage
 src
-vite.config.mts
-vitest.config.mts
+TMP
+CLAUDE.md
+tsconfig.json
+vite.config.ts
+__vitest.config.ts
+pnpm-workspace.yaml
 test

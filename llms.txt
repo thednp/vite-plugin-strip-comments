@@ -1,0 +1,80 @@
+# vite-plugin-strip-comments
+
+> A tiny, dependency-free Vite/Rollup/Rolldown/tsdown plugin that strips comments from production builds, with granular control over which comments survive — including a dedicated mode that removes only coverage-tool directives (istanbul, c8, v8, Node `node:coverage`) and keeps everything else.
+
+Use it when minifier/bundler options alone leave unwanted comments in the output, most commonly coverage hints such as `/* istanbul ignore next @preserve */`. The plugin is build-only (`apply: "build"`), regex-based (no parser, no runtime dependencies), and returns no sourcemap (`map: null`).
+
+## Documentation
+
+- [README](https://github.com/thednp/vite-plugin-strip-comments#readme): install, usage, options, and coverage-comment behavior.
+- [npm package](https://www.npmjs.com/package/vite-plugin-strip-comments): published ESM/CJS builds and type declarations.
+- [GitHub repository](https://github.com/thednp/vite-plugin-strip-comments): source (`src/index.ts` is the entire runtime), tests, and config.
+- [License (MIT)](https://github.com/thednp/vite-plugin-strip-comments/blob/master/LICENSE)
+
+## Install
+
+```bash
+pnpm install -D vite-plugin-strip-comments
+# or: npm install -D vite-plugin-strip-comments / yarn add -D vite-plugin-strip-comments
+# or: deno add -D npm:vite-plugin-strip-comments@latest
+```
+
+## Usage
+
+```ts
+import { defineConfig } from "vite"; // from "vite", "tsdown", or "rolldown"
+import strip from "vite-plugin-strip-comments";
+
+export default defineConfig({
+  plugins: [strip()], // and/or other plugins
+});
+```
+
+Disable other comment-stripping plugins/options (e.g. minifier legal-comment handling) to avoid over-processing.
+
+## API
+
+Default export: `stripComments(config?: Partial<StripCommentsConfig>) => Plugin`. Named types: `StripCommentsConfig`, `StripCommentsPlugin`.
+
+### Options
+
+- `type` (default `"keep-legal"`):
+  - `"none"` — remove all comments.
+  - `"keep-legal"` — remove all comments except legal ones (`/*!`, `//!`, or containing `@legal`, `@license`, `@copyright`).
+  - `"keep-jsdoc"` — like `keep-legal`, but also keep JSDoc comments (`/** … */`).
+  - `"coverage"` — remove **only** coverage comments; keep ordinary, legal, and JSDoc comments. Also blanks any coverage comments left in the final bundled chunk via `renderChunk` (spaces, preserving newlines/columns), including those originating from dependencies.
+- `enforce` (default `"pre"`): `"pre" | "post"` — where the plugin runs in the pipeline.
+- Invalid `type`/`enforce` values fall back to the defaults.
+
+### Coverage comments
+
+Coverage directives are stripped in **every** mode — they are tool instructions, never documentation — even inside legal (`/*! … */`, `@license`) or JSDoc (`/** … */`) comments, or when carrying `@preserve`. Matching is case-insensitive and suffix-agnostic (`next`, `if`, `else`, `start`, `stop`, `end`, `file`, optional line counts and `-- reason` notes):
+
+- istanbul / nyc: `/* istanbul ignore next @preserve */`
+- c8: `/* c8 ignore next 3 */`, `/* c8 ignore start */` … `/* c8 ignore stop */`
+- V8: `/* v8 ignore next -- reason */`
+- Node native coverage: `/* node:coverage ignore next 2 */`
+- Instrumentation artifacts inside comments: `__coverage__`, `cov_<hash>`
+
+Drop-in replacement for a hand-written strip-coverage-comments plugin:
+
+```ts
+plugins: [strip({ type: "coverage" })]
+```
+
+### Behavior notes
+
+- `transform` skips modules without an `id`, `node_modules` path segments, non-JS/TS files, and Rolldown's runtime module.
+- Functional annotations (`@__PURE__`, `#__PURE__`, `@__NO_SIDE_EFFECTS__`, `sourceMappingURL`) are preserved in all modes except `"none"`.
+- Regex-based matching with a URL guard (`//` directly after a quote or `:` — e.g. `"https://…"`, `"ftp://…"`, `"//cdn/…"`) is not treated as a line comment; unterminated block comments run to EOF. Comment-like text inside string literals can still match. Experimental — use with caution.
+- Compatible with Vite, Rollup, Rolldown, tsup, and tsdown.
+
+## Development
+
+This repo uses Vite+ (`vp`) with a single consolidated `vite.config.ts` (`test`/`pack`/`fmt`/`lint` blocks):
+
+- `vp install` — install dependencies (after pulling changes).
+- `vp test` — run the Vitest suite with istanbul coverage (100% expected). Note: the `test` npm script is stale (references a removed `vitest.config.ts`); use `vp test` directly.
+- `vp check <paths...>` — format/lint/type-check; scope to touched files (a repo-wide check currently fails on pre-existing files).
+- `vp pack` — build `dist/` (ESM + CJS + types).
+- Throwaway harnesses, reproductions, and scratch builds go in the gitignored `TMP/` folder (see `TMP/e2e-harness/` for an example), never in the repo root.

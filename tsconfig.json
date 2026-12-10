@@ -24,9 +24,9 @@
     "checkJs": true,
     "skipLibCheck": true, // allows dts-bundle-generator to import from package.json
     "paths": {
-      "~/*": ["./src/*"],
-    },
+      "~/*": ["./src/*"]
+    }
   },
-  "include": ["src/*"],
-  "exclude": ["node_modules", "experiments", "coverage", "dist"],
+  "include": ["src/*", "test/*"],
+  "exclude": ["node_modules", "experiments", "coverage", "dist"]
 }
