@@ -1,13 +1,16 @@
 # AGENTS.md — vite-plugin-strip-comments
 
 Guidance for AI agents working in this repository. Keep it accurate: when the
-public API or workflow changes, update this file, `llms.txt`, and `README.md`
-together.
+public API or workflow changes, update this file, `llms.txt`, `README.md`,
+and `CHANGELOG.md` together.
 
 ## What this repo is
 
 A tiny Vite/Rollup/Rolldown plugin that strips comments from production
-builds. Runtime code is a single file with no dependencies:
+builds. Runtime code is a single file with no runtime imports — its only
+import is type-only (`import type { Plugin } from "vite"`), erased in
+`dist/`; `vite` is still declared under `dependencies` in `package.json` so
+consumers can resolve the plugin's types:
 
 - `src/index.ts` — the whole plugin. Default export `stripComments(config?)`
   returning a Vite plugin; named types `StripCommentsConfig` and
@@ -26,7 +29,7 @@ rebuild it with `vp pack` after source changes; never hand-edit it.
 `test`, `pack`, `fmt`, and `lint` blocks:
 
 - `test` — Vitest with the istanbul coverage provider, `include:
-  ["src/index.{ts,tsx}"]` (coverage is expected to stay at 100%).
+  ["src/index.ts"]` (coverage is expected to stay at 100%).
 - `pack` — tsdown/Rolldown build of `src/index.ts` to `dist/`, using this
   plugin itself with `{ type: "keep-jsdoc" }`. `exports: false` keeps
   `package.json` `exports` manually maintained (per-condition `types` for
@@ -41,17 +44,15 @@ rebuild it with `vp pack` after source changes; never hand-edit it.
 
 Run `vp install` after pulling remote changes, before anything else.
 
-- `vp test` — canonical test command (discovers `vite.config.ts`).
-  ⚠️ Do **not** use the `test` npm script (`pnpm test` /
-  `vp run test`): it still passes `--config vitest.config.ts`, which no
-  longer exists.
+- `vp test` — canonical test command (discovers `vite.config.ts`). The
+  `test` npm script (`pnpm test`) wraps it after cleaning coverage output
+  (`pnpm clean-coverage`).
 - `vp check <paths...>` — format + lint + type-check (oxfmt/oxlint/tsc).
   Scope it to the files you touched, e.g.
-  `vp check src/index.ts src/index.test.ts README.md`.
-  A repo-wide `vp check` currently fails formatting on pre-existing files
-  (`.github/workflows/*`, `dist/*`, `package.json`, `tsconfig.json`,
-  `vite.config.ts`) — do not run a repo-wide `vp check --fix` unless the task
-  is specifically about that; it creates unrelated churn.
+  `vp check src/index.ts test/index.test.ts README.md`.
+  A repo-wide `vp check` currently passes; it is still worth scoping for
+  speed, and if a repo-wide run ever flags files you didn't touch, fix only
+  yours (`git status` first) instead of running a broad `--fix`.
 - `vp pack` — build `dist/` (the `build` npm script).
 - Publishing (`vp pm publish …`, triggered by the publish workflow on
   release) runs `prepublishOnly`, which currently starts with
@@ -94,7 +95,7 @@ root, `src/`, or anywhere tracked.
   alternative, files full of `/*` rescanned quadratically (320 KB took
   1.5 s; now ~1 ms, see `TMP/audit/bench.mjs`). Known limitation:
   comment-like text inside string literals can still match. Keep changes
-  regex-only and dependency-free.
+  regex-only and free of runtime imports.
 - Functional annotations are code, not comments: `@__PURE__`, `#__PURE__`,
   `@__NO_SIDE_EFFECTS__`, and `sourceMappingURL=` are preserved in every
   mode except `"none"` (which strips all comments by definition). Coverage
@@ -121,15 +122,15 @@ root, `src/`, or anywhere tracked.
 
 ## Making changes
 
-1. Edit `src/index.ts`; keep the change surgical and dependency-free.
+1. Edit `src/index.ts`; keep the change surgical and free of runtime imports.
 2. Add/extend cases in `test/index.test.ts` next to the related tests
    (hooks are exercised by calling `plugin.transform(code, id)` /
    `plugin.renderChunk(code)` directly).
 3. Run `vp check <touched files>` and `vp test`; keep coverage at 100%.
 4. Run `vp pack` so the tracked `dist/` matches `src/`.
 5. If the API, options, coverage patterns, or commands changed, update
-   `README.md` (user docs) and `llms.txt` (agent/LLM summary) in the same
-   change.
+   `README.md` (user docs), `llms.txt` (agent/LLM summary), and
+   `CHANGELOG.md` (`[Unreleased]` section) in the same change.
 
 ## Vite+ reference
 

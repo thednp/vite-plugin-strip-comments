@@ -1,8 +1,8 @@
 # vite-plugin-strip-comments
 
-> A tiny, dependency-free Vite/Rollup/Rolldown/tsdown plugin that strips comments from production builds, with granular control over which comments survive — including a dedicated mode that removes only coverage-tool directives (istanbul, c8, v8, Node `node:coverage`) and keeps everything else.
+> A tiny Vite/Rollup/Rolldown/tsdown plugin with no runtime imports that strips comments from production builds, with granular control over which comments survive — including a dedicated mode that removes only coverage-tool directives (istanbul, c8, v8, Node `node:coverage`) and keeps everything else.
 
-Use it when minifier/bundler options alone leave unwanted comments in the output, most commonly coverage hints such as `/* istanbul ignore next @preserve */`. The plugin is build-only (`apply: "build"`), regex-based (no parser, no runtime dependencies), and returns no sourcemap (`map: null`).
+Use it when minifier/bundler options alone leave unwanted comments in the output, most commonly coverage hints such as `/* istanbul ignore next @preserve */`. The plugin is build-only (`apply: "build"`), regex-based (no parser; its only `vite` import is type-only and erased in the build, though `vite` is declared as a dependency so consumers can resolve its types), and returns no sourcemap (`map: null`).
 
 ## Documentation
 
@@ -14,9 +14,10 @@ Use it when minifier/bundler options alone leave unwanted comments in the output
 ## Install
 
 ```bash
-pnpm install -D vite-plugin-strip-comments
-# or: npm install -D vite-plugin-strip-comments / yarn add -D vite-plugin-strip-comments
-# or: deno add -D npm:vite-plugin-strip-comments@latest
+npm install -D vite-plugin-strip-comments
+# or: pnpm add -D vite-plugin-strip-comments
+# or: bun add -D vite-plugin-strip-comments
+# or: vp add -D vite-plugin-strip-comments
 ```
 
 ## Usage
@@ -74,7 +75,7 @@ plugins: [strip({ type: "coverage" })]
 This repo uses Vite+ (`vp`) with a single consolidated `vite.config.ts` (`test`/`pack`/`fmt`/`lint` blocks):
 
 - `vp install` — install dependencies (after pulling changes).
-- `vp test` — run the Vitest suite with istanbul coverage (100% expected). Note: the `test` npm script is stale (references a removed `vitest.config.ts`); use `vp test` directly.
-- `vp check <paths...>` — format/lint/type-check; scope to touched files (a repo-wide check currently fails on pre-existing files).
+- `vp test` — run the Vitest suite (`test/index.test.ts`) with istanbul coverage (100% expected). The `test` npm script wraps it after cleaning coverage output.
+- `vp check <paths...>` — format/lint/type-check; scope to touched files.
 - `vp pack` — build `dist/` (ESM + CJS + types).
 - Throwaway harnesses, reproductions, and scratch builds go in the gitignored `TMP/` folder (see `TMP/e2e-harness/` for an example), never in the repo root.

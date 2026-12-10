@@ -82,7 +82,7 @@ This repo uses Vite+ (`vp`) with a single consolidated `vite.config.ts` holding 
 ```bash
 vp install # install dependencies
 vp test # run tests with coverage (canonical command)
-vp check src/index.ts src/index.test.ts # format/lint/type-check touched files
+vp check src/index.ts test/index.test.ts # format/lint/type-check touched files
 vp pack # build dist/
 ```
 
